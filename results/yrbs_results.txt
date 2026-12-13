@@ -1,0 +1,64 @@
+N 20103 design {101: 3, 102: 3, 103: 2, 104: 3, 111: 2, 112: 3, 113: 3, 201: 9, 202: 2, 203: 2, 204: 2, 211: 5, 212: 4, 213: 2, 214: 3, 300: 41}
+identity
+1.0    13289
+3.0     2053
+NaN     2003
+5.0      850
+4.0      760
+2.0      683
+6.0      465
+Name: count, dtype: int64
+sex          158
+grade        193
+identity    2003
+school       201
+bully        205
+frequent    4900
+weight         0
+stratum        0
+psu            0
+race         370
+dtype: int64
+frequent
+False    0.167376
+True     0.143889
+Name: bully, dtype: float64
+school 0.19244501603013978
+bully 0.16257542105108902
+frequent 0.7697038496286267
+
+ bully ~ frequent + C(sex) + C(grade) + C(race) N 14753 df 73
+frequent (array([1.03826034, 0.47838536, 2.25338113]), np.float64(0.9233329969597707))
+
+ bully ~ frequent * minority + C(sex) + C(grade) + C(race) N 13123 df 73
+frequent (array([1.71336974, 1.32037413, 2.22333639]), np.float64(9.920361484315835e-05))
+interaction (array([0.95865824, 0.6795374 , 1.35242832]), np.float64(0.8075122892320965))
+minority OR (array([1.64253602, 1.16693198, 2.311981  ]), np.float64(0.005026678014464999))
+bully               0.0   1.0
+minority frequent            
+0.0      0.0       1824   195
+         1.0       6776  1258
+1.0      0.0        481   115
+         1.0       1820   654
+standardized probability 0 0 0.09279304770505917 0.07258705053506846 0.11299904487504987
+standardized probability 0 1 0.14779030260981627 0.13706823329592166 0.15851237192371087
+standardized probability 1 0 0.15694621708205914 0.1178279422822992 0.19606449188181907
+standardized probability 1 1 0.23163868870761065 0.19781008310529366 0.2654672943099276
+
+ school ~ frequent * minority + C(sex) + C(grade) + C(race) N 13136 df 73
+frequent (array([1.47772021, 1.20047734, 1.81899062]), np.float64(0.00035672493248102403))
+interaction (array([0.85536753, 0.61043657, 1.19857435]), np.float64(0.3590883007330179))
+minority OR (array([1.26399389, 0.89601677, 1.78309223]), np.float64(0.17895710145708435))
+school              0.0   1.0
+minority frequent            
+0.0      0.0       1731   295
+         1.0       6627  1406
+1.0      0.0        431   167
+         1.0       1720   759
+standardized probability 0 0 0.12186611080743853 0.1022689003137187 0.14146332130115838
+standardized probability 0 1 0.16901335467433584 0.15464493711685023 0.18338177223182145
+standardized probability 1 0 0.244605063935235 0.18820722361541525 0.30100290425505477
+standardized probability 1 1 0.2888371979484476 0.2521250685284128 0.32554932736848236
+
+ bully ~ frequent + C(sex) + C(grade) + C(race) N 13123 df 73
+frequent (array([1.64466115, 1.29902211, 2.08226657]), np.float64(7.367041655595071e-05))
