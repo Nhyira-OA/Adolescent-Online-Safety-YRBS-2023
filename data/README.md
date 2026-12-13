@@ -1,0 +1,2 @@
+# Data acquisition
+Download the 2023 National YRBS ASCII data and SAS input program from the CDC data portal: https://www.cdc.gov/yrbs/data/index.html . Extract the `.dat` file into this directory (one file only). The raw data and documentation are not redistributed here. Consult the 2023 National YRBS Data User’s Guide for variable definitions and survey design. Do not commit raw data or individual records.
