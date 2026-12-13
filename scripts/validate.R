@@ -1,0 +1,23 @@
+library(survey)
+files <- list.files("data", pattern="[.]dat$", full.names=TRUE)
+stopifnot(length(files)==1)
+lines <- readLines(files[1])
+field <- function(a,b) as.numeric(trimws(substr(lines,a,b)))
+d <- data.frame(sex=field(18,18), grade=field(19,19), identity=field(95,95), race=field(414,415), social=field(257,257), electronic=field(202,202), school=field(201,201), weight=field(388,397)/10000, stratum=field(398,400), psu=field(401,406))
+stopifnot(nrow(d)==20103)
+binary <- function(x) ifelse(x==1,1,ifelse(x==2,0,NA))
+d$frequent_use <- binary(d$social); d$electronic_bullying <- binary(d$electronic); d$school_bullying <- binary(d$school)
+d$minority <- ifelse(d$identity==1,0,ifelse(d$identity %in% 2:5,1,NA))
+d$sex_cat <- factor(ifelse(d$sex %in% 1:2,d$sex,NA)); d$grade_cat <- factor(ifelse(d$grade %in% 1:4,d$grade,NA)); d$race_cat <- factor(ifelse(d$race==7,6,ifelse(d$race %in% 1:8,d$race,NA)))
+design <- svydesign(ids=~psu,strata=~stratum,weights=~weight,data=d,nest=TRUE)
+print(svymean(~frequent_use,design,na.rm=TRUE)); print(svymean(~electronic_bullying,design,na.rm=TRUE)); print(svymean(~school_bullying,design,na.rm=TRUE)); stopifnot(degf(design)==73)
+a <- subset(design,complete.cases(electronic_bullying,frequent_use,sex_cat,grade_cat,race_cat)); v <- subset(a,!is.na(minority)); s <- subset(a,!(stratum==300 & psu==572882))
+f <- electronic_bullying ~ frequent_use + sex_cat + grade_cat + race_cat
+fit <- function(form,des,fam) svyglm(form,design=des,family=fam)
+get <- function(m,term="frequent_use") {b<-unname(coef(m)[term]); se<-sqrt(vcov(m)[term,term]); c(N=nobs(m),estimate=exp(b),Lower=exp(b-qt(.975,73)*se),Upper=exp(b+qt(.975,73)*se),P_value=2*pt(-abs(b/se),73))}
+i <- fit(update(f,.~.+minority+frequent_use:minority),v,quasibinomial())
+ors <- rbind(Full_sample=get(fit(f,a,quasibinomial())),Valid_identity=get(fit(f,v,quasibinomial())),Heterosexual=get(i),Interaction=get(i,"frequent_use:minority"),Exclude_cluster=get(fit(f,s,quasibinomial())))
+prs <- rbind(Full_sample=get(fit(f,a,quasipoisson("log"))),Valid_identity=get(fit(f,v,quasipoisson("log"))),Adjusted_identity=get(fit(update(f,.~.+minority),v,quasipoisson("log"))),Exclude_cluster=get(fit(f,s,quasipoisson("log"))))
+colnames(ors)[2]<-"OR"; colnames(prs)[2]<-"PR"
+print(ors); print(prs)
+write.csv(ors,"results/reproduced_OR.csv"); write.csv(prs,"results/reproduced_PR.csv")
